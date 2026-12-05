@@ -37,6 +37,24 @@ p { font-size: 1.0625rem; line-height: 1.65; max-width: 60ch; }
 .excerpts h3 { margin: 0; font-size: 1rem; line-height: 1.55; }
 .excerpts blockquote { margin: .25rem 0 0; font-size: 1.2rem; line-height: 1.45; }
 .time { font-variant-numeric: tabular-nums; }
+.profile-fields { display: grid; gap: 1.75rem; align-content: start; }
+.profile-fields h3, .profile-fields caption {
+  margin: 0 0 .6rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: left;
+}
+.profile-fields h4, .profile-fields h3 ~ table caption { font-size: 1rem; }
+.profile-fields h4 { margin: 0 0 .65rem; }
+.profile-fields table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.profile-fields table + table { margin-top: 1rem; }
+.profile-fields th, .profile-fields td {
+  padding: .45rem .35rem .45rem 0;
+  border-bottom: 1px solid #493842;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.profile-fields th { color: #d8c1ca; font-weight: 500; }
 .character-details { margin: 0; }
 .character-details > div {
   display: grid;
@@ -47,9 +65,8 @@ p { font-size: 1.0625rem; line-height: 1.65; max-width: 60ch; }
   line-height: 1.5;
 }
 .character-details > div:first-child { padding-top: 0; }
-.character-details dt, .profile-note { color: #d8c1ca; }
+.character-details dt { color: #d8c1ca; }
 .character-details dd { margin: 0; overflow-wrap: anywhere; }
-.profile-note { margin-top: 1rem; font-size: 1rem; }
 @media (max-width: 30rem) {
   .character-details > div { grid-template-columns: 1fr; gap: .125rem; }
 }
