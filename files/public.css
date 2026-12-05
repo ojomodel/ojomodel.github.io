@@ -29,3 +29,11 @@ p { font-size: 1.0625rem; line-height: 1.65; max-width: 60ch; }
 @media (max-width: 42rem) {
   section { grid-template-columns: 1fr; gap: .75rem; padding-block: 1.5rem; }
 }
+.reading { margin: 1.5rem 0; }
+.reading figcaption, .time, .omitted { font-size: 1rem; line-height: 1.55; color: #d8c1ca; }
+.reading audio { margin-top: .6rem; width: min(100%, 27rem); display: block; }
+.excerpts { padding: 0; margin: 1.75rem 0 0; list-style: none; }
+.excerpts li { display: grid; grid-template-columns: 4.25rem minmax(0,1fr); gap: .85rem; border-top: 1px solid #493842; padding: 1.15rem 0; }
+.excerpts h3 { margin: 0; font-size: 1rem; line-height: 1.55; }
+.excerpts blockquote { margin: .25rem 0 0; font-size: 1.2rem; line-height: 1.45; }
+.time { font-variant-numeric: tabular-nums; }
