@@ -1,0 +1,121 @@
+{
+  "introduction": "A computer voice reads selected excerpts from the recordings.",
+  "parts": [
+    {
+      "title": "Part 1",
+      "audio": "/files/readings/part-1.wav",
+      "duration": 4.46,
+      "transcript": "I'm not suggesting anything else.",
+      "transcriptSource": "Excerpt at 0:00–0:02 in the original recording",
+      "cues": [
+        {
+          "start": 1.85,
+          "end": 3.84,
+          "text": "I'm not suggesting anything else."
+        }
+      ]
+    },
+    {
+      "title": "Part 2",
+      "audio": "/files/readings/part-2.wav",
+      "duration": 4.090023,
+      "transcript": "You know what to say?",
+      "transcriptSource": "Excerpt at 0:33–0:35 in the original recording",
+      "cues": [
+        {
+          "start": 2.36,
+          "end": 3.47,
+          "text": "You know what to say?"
+        }
+      ]
+    },
+    {
+      "title": "Part 3",
+      "audio": "/files/readings/part-3.wav",
+      "duration": 4.184989,
+      "transcript": "I shouldn't say it.",
+      "transcriptSource": "Excerpt at 0:07–0:08 in the original recording",
+      "cues": [
+        {
+          "start": 2.46,
+          "end": 3.57,
+          "text": "I shouldn't say it."
+        }
+      ]
+    },
+    {
+      "title": "Part 4",
+      "audio": "/files/readings/part-4.wav",
+      "duration": 4.554966,
+      "transcript": "You don't tell them anything?",
+      "transcriptSource": "Excerpt at 0:04–0:05 in the original recording",
+      "cues": [
+        {
+          "start": 2.455,
+          "end": 3.945,
+          "text": "You don't tell them anything?"
+        }
+      ]
+    },
+    {
+      "title": "Part 5",
+      "audio": "/files/readings/part-5.wav",
+      "duration": 5.085034,
+      "transcript": "No, I want you to be there.",
+      "transcriptSource": "Excerpt at 0:11–0:12 in the original recording",
+      "cues": [
+        {
+          "start": 2.5,
+          "end": 4.47,
+          "text": "No, I want you to be there."
+        }
+      ]
+    },
+    {
+      "title": "Part 6",
+      "audio": "/files/readings/part-6.wav",
+      "duration": 4.629977,
+      "transcript": "So can you unblock me?",
+      "transcriptSource": "Excerpt at 0:26–0:27 in the original recording",
+      "cues": [
+        {
+          "start": 2.575,
+          "end": 4.005,
+          "text": "So can you unblock me?"
+        }
+      ]
+    },
+    {
+      "title": "Part 7",
+      "transcript": "No public excerpt for this part."
+    },
+    {
+      "title": "Part 8",
+      "audio": "/files/readings/part-8.wav",
+      "duration": 4.670023,
+      "transcript": "What are you doing on your phone?",
+      "transcriptSource": "Excerpt at 0:22–0:23 in the original recording",
+      "cues": [
+        {
+          "start": 2.365,
+          "end": 4.045,
+          "text": "What are you doing on your phone?"
+        }
+      ]
+    },
+    {
+      "title": "Part 9",
+      "audio": "/files/readings/part-9.wav",
+      "duration": 5.866485,
+      "transcript": "I'm leaving. I'm leaving.",
+      "transcriptSource": "Excerpt at 0:08–0:09 in the original recording",
+      "cues": [
+        {
+          "start": 2.485,
+          "end": 4.695,
+          "text": "I'm leaving. I'm leaving."
+        }
+      ]
+    }
+  ]
+}

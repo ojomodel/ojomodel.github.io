@@ -1,28 +1,12 @@
 (() => {
   'use strict';
 
-  const unlockEndpoint = 'https://dashboard.oluwaseuno.com/api/files/unlock';
-  const catalogPath = '/assets/private-files/catalog.enc';
-  const form = document.querySelector('#unlock-form');
-  const input = document.querySelector('#passcode');
-  const submit = form.querySelector('button');
-  const message = document.querySelector('#unlock-message');
+  const catalogPath = '/files/player-catalog.json';
   const list = document.querySelector('#files-list');
-  const lockButton = document.querySelector('#lock-files');
-  const title = document.querySelector('#files-title');
   const introduction = document.querySelector('#files-introduction');
   const players = new Set();
-  const requests = new Set();
-  let session = 0;
+  let catalogRequest = null;
   let playbackRequest = 0;
-  let decryptionKey = null;
-  let unlocking = false;
-
-  function showMessage(text, error = false) {
-    message.textContent = text;
-    message.classList.toggle('is-error', error);
-    input.setAttribute('aria-invalid', String(error));
-  }
 
   function formatTime(seconds) {
     const value = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
@@ -152,32 +136,11 @@
     return wordElements;
   }
 
-  async function request(url, options = {}, format = 'json') {
-    const controller = new AbortController();
-    requests.add(controller);
-    try {
-      const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
-      const body = response.ok ? await (format === 'bytes' ? response.arrayBuffer() : response.json()) : null;
-      return { response, body };
-    } finally {
-      requests.delete(controller);
-    }
-  }
-
-  async function decrypt(path, key) {
+  function publicAudioPath(path) {
+    if (typeof path !== 'string' || !path.startsWith('/files/') || /[\\?#]|%(?:25|2e|2f|5c)/i.test(path)) return null;
     const url = new URL(path, location.origin);
-    if (url.origin !== location.origin || !url.pathname.startsWith('/assets/private-files/')) {
-      throw new Error('Invalid file location');
-    }
-    const { response, body } = await request(url, {}, 'bytes');
-    if (!response.ok) throw new Error('File unavailable');
-    const encrypted = new Uint8Array(body);
-    if (encrypted.length < 29) throw new Error('Invalid encrypted file');
-    return crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: encrypted.slice(0, 12) },
-      key,
-      encrypted.slice(12)
-    );
+    return url.origin === location.origin && url.pathname.startsWith('/files/') && !url.pathname.endsWith('/')
+      ? url.pathname : null;
   }
 
   function icon(paused) {
@@ -195,7 +158,7 @@
     return button;
   }
 
-  function addPart(part, index, activeSession) {
+  function addPart(part, index) {
     const partName = typeof part.title === 'string' && part.title.trim() ? part.title : `Part ${index + 1}`;
     const article = document.createElement('article');
     article.className = 'file-part';
@@ -209,6 +172,26 @@
     heading.id = `part-title-${index + 1}`;
     heading.textContent = partName;
     article.setAttribute('aria-labelledby', heading.id);
+    player.append(number, heading);
+    const audioPath = publicAudioPath(part.audio);
+    if (!audioPath) {
+      const transcript = document.createElement('div');
+      transcript.className = 'file-transcript';
+      const text = document.createElement('p');
+      text.className = 'transcript-text';
+      text.textContent = typeof part.transcript === 'string' && part.transcript.trim()
+        ? part.transcript : 'Audio unavailable.';
+      if (part.transcriptSource) {
+        const label = document.createElement('p');
+        label.className = 'transcript-label';
+        label.textContent = part.transcriptSource;
+        transcript.append(label);
+      }
+      transcript.append(text);
+      article.append(player, transcript);
+      list.append(article);
+      return;
+    }
     const audio = document.createElement('audio');
     audio.preload = 'none';
     audio.hidden = true;
@@ -250,8 +233,7 @@
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     timeline.append(seek, time);
-    player.append(number, heading, audio, controls, timeline, status);
-    const featuredButtons = [];
+    player.append(audio, controls, timeline, status);
     const featuredPassages = Array.isArray(part.featuredPassages)
       ? part.featuredPassages.filter(passage => passage && typeof passage.label === 'string' && passage.label.trim()
         && Number.isFinite(passage.start) && passage.start >= 0
@@ -276,7 +258,6 @@
         timestamp.textContent = `${formatTime(passage.start)} ↗`;
         button.append(text, timestamp);
         button.addEventListener('click', () => startPlayback(passage.start));
-        featuredButtons.push(button);
         passageLinks.append(button);
       });
       player.append(passageLinks);
@@ -474,9 +455,7 @@
     article.append(player, transcript);
     list.append(article);
 
-    let objectUrl = null;
-    let loadPromise = null;
-    let cancelLoad = null;
+    let pendingPosition = null;
     let ready = false;
     let highlightedCue = -1;
     let animationFrame = 0;
@@ -487,12 +466,9 @@
         disposed = true;
         stopTranscriptAnimation();
         lyricCleanup.forEach(cleanup => cleanup());
-        if (cancelLoad) cancelLoad();
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        objectUrl = null;
       }
     };
     players.add(record);
@@ -580,7 +556,7 @@
 
     function animateTranscript() {
       animationFrame = 0;
-      if (disposed || session !== activeSession) return;
+      if (disposed) return;
       updateTranscript();
       if (ready && !audio.paused && !audio.ended) animationFrame = requestAnimationFrame(animateTranscript);
     }
@@ -606,72 +582,40 @@
       resumeFollowing();
     }
 
-    async function ensureAudio() {
-      if (ready) return;
-      if (loadPromise) return loadPromise;
-      loadPromise = (async () => {
-        status.classList.remove('is-error');
-        status.textContent = 'Loading audio…';
-        play.disabled = true;
-        featuredButtons.forEach(button => { button.disabled = true; });
-        const key = decryptionKey;
-        if (!key) throw new Error('Locked');
-        const data = await decrypt(part.audio, key);
-        if (session !== activeSession) throw new DOMException('Locked', 'AbortError');
-        objectUrl = URL.createObjectURL(new Blob([data], { type: part.mimeType || 'audio/mp4' }));
-        await new Promise((resolve, reject) => {
-          function cleanup() {
-            audio.removeEventListener('loadedmetadata', loaded);
-            audio.removeEventListener('error', failed);
-            cancelLoad = null;
-          }
-          function loaded() { cleanup(); resolve(); }
-          function failed() { cleanup(); reject(new Error('Audio cannot be played')); }
-          audio.addEventListener('loadedmetadata', loaded, { once: true });
-          audio.addEventListener('error', failed, { once: true });
-          cancelLoad = () => { cleanup(); reject(new DOMException('Locked', 'AbortError')); };
-          audio.src = objectUrl;
-          audio.load();
-        });
-        if (session !== activeSession) throw new DOMException('Locked', 'AbortError');
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) throw new Error('Invalid audio duration');
-        ready = true;
-        seek.disabled = false;
-        seek.max = String(audio.duration);
-        duration.textContent = formatTime(audio.duration);
-        seekButtons.forEach(button => { button.disabled = false; });
-        status.textContent = '';
-      })();
-      try {
-        await loadPromise;
-      } catch (error) {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        objectUrl = null;
-        audio.removeAttribute('src');
-        throw error;
-      } finally {
-        loadPromise = null;
-        if (session === activeSession) {
-          play.disabled = false;
-          featuredButtons.forEach(button => { button.disabled = false; });
-        }
-      }
-    }
+    audio.addEventListener('loadedmetadata', () => {
+      if (disposed || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      ready = true;
+      seek.disabled = false;
+      seek.max = String(audio.duration);
+      duration.textContent = formatTime(audio.duration);
+      seekButtons.forEach(button => { button.disabled = false; });
+      if (pendingPosition !== null) setPosition(pendingPosition);
+      pendingPosition = null;
+      updatePosition();
+    });
 
     async function startPlayback(position = null) {
       const thisPlayback = ++playbackRequest;
       players.forEach(other => { if (other !== record) other.audio.pause(); });
+      status.classList.remove('is-error');
+      if (!audio.hasAttribute('src') || audio.error) {
+        status.textContent = 'Loading audio…';
+        audio.src = audioPath;
+        audio.load();
+      }
+      pendingPosition = Number.isFinite(position) ? position : null;
+      if (ready && pendingPosition !== null) {
+        setPosition(pendingPosition);
+        pendingPosition = null;
+      }
       try {
-        await ensureAudio();
-        if (session !== activeSession || thisPlayback !== playbackRequest) return;
-        if (Number.isFinite(position)) setPosition(position);
+        // Call play inside the original user gesture, including the first load on mobile.
         await audio.play();
-        status.textContent = '';
-        status.classList.remove('is-error');
+        if (!disposed && thisPlayback === playbackRequest) status.textContent = '';
       } catch (error) {
-        if (session !== activeSession || error.name === 'AbortError') return;
+        if (disposed || thisPlayback !== playbackRequest || error.name === 'AbortError') return;
         status.textContent = error.name === 'NotAllowedError'
-          ? 'Audio is ready. Press play to listen.'
+          ? 'Press play to listen.'
           : 'Audio could not load. Press play to try again.';
         status.classList.add('is-error');
         updateButton();
@@ -697,6 +641,7 @@
     audio.addEventListener('seeked', updatePosition);
     audio.addEventListener('pause', () => {
       stopTranscriptAnimation();
+      if (!status.classList.contains('is-error')) status.textContent = '';
       updateButton();
       updateTranscript();
     });
@@ -706,6 +651,7 @@
       updateTranscript();
     });
     audio.addEventListener('play', () => {
+      if (disposed || audio.paused) return;
       players.forEach(other => { if (other !== record) other.audio.pause(); });
       updateButton();
       updateTranscript();
@@ -713,122 +659,64 @@
       startTranscriptAnimation();
     });
     audio.addEventListener('error', () => {
-      if (!ready || session !== activeSession) return;
+      if (disposed) return;
       ready = false;
       stopTranscriptAnimation();
       seek.disabled = true;
       seekButtons.forEach(button => { button.disabled = true; });
       status.textContent = 'Playback failed. Press play to load the audio again.';
       status.classList.add('is-error');
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = null;
       updateButton();
       updateTranscript();
     });
   }
 
-  function lock({ focus = true } = {}) {
-    session += 1;
-    playbackRequest += 1;
-    decryptionKey = null;
-    requests.forEach(controller => controller.abort());
-    requests.clear();
-    players.forEach(player => player.dispose());
-    players.clear();
-    list.replaceChildren();
-    introduction.textContent = '';
-    introduction.hidden = true;
-    list.hidden = true;
-    lockButton.hidden = true;
-    form.hidden = false;
-    form.reset();
-    unlocking = false;
-    submit.disabled = false;
-    input.disabled = false;
-    form.removeAttribute('aria-busy');
-    document.body.classList.remove('is-unlocked');
-    showMessage('');
-    if (focus) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      input.focus({ preventScroll: true });
+  async function loadCatalog() {
+    if (catalogRequest) return;
+    const controller = new AbortController();
+    catalogRequest = controller;
+    list.hidden = false;
+    list.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(catalogPath, { signal: controller.signal, mode: 'same-origin' });
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const catalog = await response.json();
+      if (!Array.isArray(catalog.parts) || !catalog.parts.length || catalog.parts.some(part => !part || typeof part !== 'object')) {
+        throw new Error('Invalid catalog');
+      }
+      if (controller.signal.aborted) return;
+      list.replaceChildren();
+      catalog.parts.forEach(addPart);
+      introduction.textContent = typeof catalog.introduction === 'string' ? catalog.introduction.trim() : '';
+      introduction.hidden = !introduction.textContent;
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      players.forEach(player => player.dispose());
+      players.clear();
+      const notice = document.createElement('p');
+      notice.className = 'audio-status is-error';
+      notice.setAttribute('role', 'status');
+      notice.textContent = 'The recordings could not load.';
+      const retry = makeButton('Retry loading recordings', 'Try again');
+      retry.addEventListener('click', loadCatalog);
+      list.replaceChildren(notice, retry);
+    } finally {
+      if (catalogRequest === controller) {
+        catalogRequest = null;
+        list.removeAttribute('aria-busy');
+      }
     }
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (unlocking) return;
-    const passcode = input.value;
-    if (!passcode) {
-      showMessage('Enter the passcode.', true);
-      input.focus();
+  window.addEventListener('pagehide', event => {
+    playbackRequest += 1;
+    if (event.persisted) {
+      players.forEach(player => player.audio.pause());
       return;
     }
-    if (!window.crypto?.subtle) {
-      showMessage('Open this page over a secure connection to unlock it.', true);
-      return;
-    }
-    unlocking = true;
-    const activeSession = ++session;
-    submit.disabled = true;
-    input.disabled = true;
-    form.setAttribute('aria-busy', 'true');
-    showMessage('Unlocking…');
-    try {
-      const { response, body: result } = await request(unlockEndpoint, {
-        method: 'POST',
-        credentials: 'omit',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode })
-      });
-      if (session !== activeSession) return;
-      if (!response.ok) {
-        if (response.status === 401) throw new Error('Incorrect passcode. Try again.');
-        if (response.status === 429) throw new Error('Too many attempts. Try again later.');
-        throw new Error('Unable to unlock right now. Please try again.');
-      }
-      if (typeof result.key !== 'string') throw new Error('Unable to unlock right now. Please try again.');
-      const keyBytes = Uint8Array.from(atob(result.key.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
-      if (keyBytes.length !== 32) throw new Error('Unable to unlock right now. Please try again.');
-      const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-      keyBytes.fill(0);
-      const plaintext = await decrypt(catalogPath, key);
-      if (session !== activeSession) return;
-      const catalog = JSON.parse(new TextDecoder().decode(plaintext));
-      if (!Array.isArray(catalog.parts) || !catalog.parts.length || catalog.parts.some(part => !part || typeof part.audio !== 'string')) {
-        throw new Error('The files are unavailable right now. Please try again.');
-      }
-      decryptionKey = key;
-      list.replaceChildren();
-      catalog.parts.forEach((part, index) => addPart(part, index, activeSession));
-      introduction.textContent = typeof catalog.introduction === 'string' ? catalog.introduction : '';
-      introduction.hidden = !introduction.textContent.trim();
-      input.value = '';
-      form.hidden = true;
-      lockButton.hidden = false;
-      list.hidden = false;
-      document.body.classList.add('is-unlocked');
-      showMessage('');
-      title.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    } catch (error) {
-      if (session !== activeSession || error.name === 'AbortError') return;
-      decryptionKey = null;
-      introduction.textContent = '';
-      introduction.hidden = true;
-      input.value = '';
-      const knownError = /^(Incorrect passcode|Too many attempts|Unable to unlock|The files are unavailable)/.test(error.message);
-      showMessage(knownError ? error.message : 'Unable to load the files. Please try again.', true);
-    } finally {
-      if (session === activeSession) {
-        unlocking = false;
-        submit.disabled = false;
-        input.disabled = false;
-        form.removeAttribute('aria-busy');
-        if (!form.hidden) input.focus();
-      }
-    }
+    catalogRequest?.abort();
+    players.forEach(player => player.dispose());
+    players.clear();
   });
-
-  lockButton.addEventListener('click', () => lock());
-  window.addEventListener('pagehide', () => lock({ focus: false }));
+  loadCatalog();
 })();

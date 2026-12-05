@@ -1,42 +1,20 @@
-:root {
-  color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  color: #faf5f7;
-  background: #151216;
+.profile-sections { padding-bottom: 4rem; }
+.profile-sections section {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.4fr);
+  gap: clamp(40px, 7vw, 112px);
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
 }
-* { box-sizing: border-box; }
-body {
-  min-height: 100svh;
+.profile-sections h2 {
   margin: 0;
-  background: radial-gradient(ellipse at top right, #35252d, transparent 54rem);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: -.035em;
 }
-header, main { width: min(100% - 3rem, 68rem); margin-inline: auto; }
-header { padding-block: 1.25rem; }
-nav a { display: inline-flex; align-items: center; min-height: 44px; }
-a { color: inherit; text-underline-offset: .28em; }
-a:hover { color: #ffc3cf; }
-:focus-visible { outline: 2px solid #ffc3cf; outline-offset: 5px; }
-.skip { position: fixed; left: 1rem; top: -5rem; background: #151216; padding: .7rem; z-index: 1; }
-.skip:focus { top: 1rem; }
-main { padding-block: clamp(2.5rem, 7vw, 7rem) 5rem; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(4.25rem, 12vw, 9rem); line-height: .96; font-weight: 550; letter-spacing: -.075em; }
-.lede { color: #d8c1ca; margin: 1.3rem 0 clamp(2.75rem, 7vw, 5rem); }
-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 2rem; padding-block: 2rem; border-top: 1px solid #57424d; }
-h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.18; letter-spacing: -.035em; }
-p { font-size: 1.0625rem; line-height: 1.65; max-width: 60ch; }
-.action { display: inline-flex; align-items: center; min-height: 44px; margin-top: .65rem; color: #ffb7c8; }
-@media (max-width: 42rem) {
-  section { grid-template-columns: 1fr; gap: .75rem; padding-block: 1.5rem; }
+.profile-sections p { margin: 0; line-height: 1.65; max-width: 60ch; }
+@media (max-width: 880px) {
+  .profile-sections section { grid-template-columns: 1fr; gap: 1rem; }
 }
-.reading { margin: 1.5rem 0; }
-.reading figcaption, .time, .omitted { font-size: 1rem; line-height: 1.55; color: #d8c1ca; }
-.reading audio { margin-top: .6rem; width: min(100%, 27rem); display: block; }
-.excerpts { padding: 0; margin: 1.75rem 0 0; list-style: none; }
-.excerpts li { display: grid; grid-template-columns: 4.25rem minmax(0,1fr); gap: .85rem; border-top: 1px solid #493842; padding: 1.15rem 0; }
-.excerpts h3 { margin: 0; font-size: 1rem; line-height: 1.55; }
-.excerpts blockquote { margin: .25rem 0 0; font-size: 1.2rem; line-height: 1.45; }
-.time { font-variant-numeric: tabular-nums; }
 .profile-fields { display: grid; gap: 1.75rem; align-content: start; }
 .profile-fields h3, .profile-fields caption {
   margin: 0 0 .6rem;
