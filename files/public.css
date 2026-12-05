@@ -37,3 +37,19 @@ p { font-size: 1.0625rem; line-height: 1.65; max-width: 60ch; }
 .excerpts h3 { margin: 0; font-size: 1rem; line-height: 1.55; }
 .excerpts blockquote { margin: .25rem 0 0; font-size: 1.2rem; line-height: 1.45; }
 .time { font-variant-numeric: tabular-nums; }
+.character-details { margin: 0; }
+.character-details > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  padding-block: .7rem;
+  border-bottom: 1px solid #493842;
+  line-height: 1.5;
+}
+.character-details > div:first-child { padding-top: 0; }
+.character-details dt, .profile-note { color: #d8c1ca; }
+.character-details dd { margin: 0; overflow-wrap: anywhere; }
+.profile-note { margin-top: 1rem; font-size: 1rem; }
+@media (max-width: 30rem) {
+  .character-details > div { grid-template-columns: 1fr; gap: .125rem; }
+}
