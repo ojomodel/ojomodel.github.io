@@ -1,3 +1,5 @@
+.files-header { flex-wrap: wrap; gap: .25rem 1rem; }
+.files-header a:first-child { margin-right: auto; }
 .profile-sections { padding-bottom: 4rem; }
 .profile-sections section {
   display: grid;

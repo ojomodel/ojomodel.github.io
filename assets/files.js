@@ -1,12 +1,61 @@
 (() => {
   'use strict';
 
-  const catalogPath = '/files/player-catalog.json';
+  const mediaOrigin = 'https://dashboard.oluwaseuno.com';
+  const catalogPath = mediaOrigin + '/api/files/recordings';
+  // Keep every clip playable even if the timed transcript service is unavailable.
+  const recordings = [78, 50.3, 20, 65, 50, 30, 25.98, 24.9, 78.48].map((duration, i) => ({
+    id: `part-${i + 1}`,
+    title: i === 8 ? 'Ending conversation' : `Important part ${i + 1}`,
+    duration,
+    audio: `${mediaOrigin}/files-media/part-${i + 1}.m4a`,
+    transcript: 'The synchronized transcript could not load. You can still play this recording.'
+  }));
   const list = document.querySelector('#files-list');
   const introduction = document.querySelector('#files-introduction');
   const players = new Set();
   let catalogRequest = null;
   let playbackRequest = 0;
+  let loaderReady;
+
+  // Load from the recording host without cookies. A typed audio blob lets the
+  // browser seek locally even when the static host ignores HTTP byte ranges.
+  function fetchClip(number) {
+    if (!window.MessageChannel || !window.URL.createObjectURL) return null;
+    if (!loaderReady) {
+      loaderReady = new Promise(resolve => {
+        const frame = document.createElement('iframe');
+        frame.hidden = true;
+        frame.title = 'Recording loader';
+        frame.referrerPolicy = 'no-referrer';
+        frame.src = mediaOrigin + '/api/files/audio';
+        const timer = setTimeout(() => resolve(null), 6000);
+        frame.onload = () => {
+          clearTimeout(timer);
+          resolve(frame.contentWindow);
+        };
+        document.body.append(frame);
+      });
+    }
+    return loaderReady.then(target => {
+      if (!target) return null;
+      return new Promise(resolve => {
+        const channel = new MessageChannel();
+        const timer = setTimeout(() => finish(null), 12000);
+        function finish(bytes) {
+          clearTimeout(timer);
+          channel.port1.close();
+          resolve(bytes);
+        }
+        channel.port1.onmessage = ({data}) => {
+          const valid = data instanceof ArrayBuffer && data.byteLength > 12 &&
+            data.byteLength <= 2000000 && new DataView(data).getUint32(4) === 0x66747970;
+          finish(valid ? data : null);
+        };
+        target.postMessage(number, mediaOrigin, [channel.port2]);
+      });
+    }).catch(() => null);
+  }
 
   function formatTime(seconds) {
     const value = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
@@ -136,13 +185,6 @@
     return wordElements;
   }
 
-  function publicAudioPath(path) {
-    if (typeof path !== 'string' || !path.startsWith('/files/') || /[\\?#]|%(?:25|2e|2f|5c)/i.test(path)) return null;
-    const url = new URL(path, location.origin);
-    return url.origin === location.origin && url.pathname.startsWith('/files/') && !url.pathname.endsWith('/')
-      ? url.pathname : null;
-  }
-
   function icon(paused) {
     return paused
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
@@ -173,27 +215,10 @@
     heading.textContent = partName;
     article.setAttribute('aria-labelledby', heading.id);
     player.append(number, heading);
-    const audioPath = publicAudioPath(part.audio);
-    if (!audioPath) {
-      const transcript = document.createElement('div');
-      transcript.className = 'file-transcript';
-      const text = document.createElement('p');
-      text.className = 'transcript-text';
-      text.textContent = typeof part.transcript === 'string' && part.transcript.trim()
-        ? part.transcript : 'Audio unavailable.';
-      if (part.transcriptSource) {
-        const label = document.createElement('p');
-        label.className = 'transcript-label';
-        label.textContent = part.transcriptSource;
-        transcript.append(label);
-      }
-      transcript.append(text);
-      article.append(player, transcript);
-      list.append(article);
-      return;
-    }
+    const downloadPath = recordings[index].audio;
     const audio = document.createElement('audio');
     audio.preload = 'none';
+    audio.src = downloadPath;
     audio.hidden = true;
     const controls = document.createElement('div');
     controls.className = 'audio-controls';
@@ -460,15 +485,37 @@
     let highlightedCue = -1;
     let animationFrame = 0;
     let disposed = false;
+    let objectUrl = null;
+    let preparation;
+    let observer;
+    function prepareClip() {
+      observer?.disconnect();
+      if (preparation !== undefined) return preparation;
+      const loading = fetchClip(index + 1);
+      preparation = loading && loading.then(bytes => {
+        if (!bytes || disposed) return;
+        objectUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/mp4' }));
+        audio.src = objectUrl;
+      });
+      return preparation;
+    }
+    if (window.IntersectionObserver) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) prepareClip();
+      }, { rootMargin: '500px 0px' });
+      observer.observe(article);
+    }
     const record = {
       audio,
       dispose() {
         disposed = true;
+        observer?.disconnect();
         stopTranscriptAnimation();
         lyricCleanup.forEach(cleanup => cleanup());
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
       }
     };
     players.add(record);
@@ -598,9 +645,18 @@
       const thisPlayback = ++playbackRequest;
       players.forEach(other => { if (other !== record) other.audio.pause(); });
       status.classList.remove('is-error');
+      const loading = prepareClip();
+      if (loading && !objectUrl) {
+        status.textContent = 'Loading audio…';
+        await loading;
+        if (disposed || thisPlayback !== playbackRequest) {
+          if (audio.paused) status.textContent = '';
+          return;
+        }
+      }
       if (!audio.hasAttribute('src') || audio.error) {
         status.textContent = 'Loading audio…';
-        audio.src = audioPath;
+        audio.src = objectUrl || downloadPath;
         audio.load();
       }
       pendingPosition = Number.isFinite(position) ? position : null;
@@ -664,6 +720,10 @@
       stopTranscriptAnimation();
       seek.disabled = true;
       seekButtons.forEach(button => { button.disabled = true; });
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
       status.textContent = 'Playback failed. Press play to load the audio again.';
       status.classList.add('is-error');
       updateButton();
@@ -677,30 +737,29 @@
     catalogRequest = controller;
     list.hidden = false;
     list.setAttribute('aria-busy', 'true');
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(catalogPath, { signal: controller.signal, mode: 'same-origin' });
+      const response = await fetch(catalogPath, { signal: controller.signal, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (!response.ok) throw new Error('Catalog unavailable');
       const catalog = await response.json();
-      if (!Array.isArray(catalog.parts) || !catalog.parts.length || catalog.parts.some(part => !part || typeof part !== 'object')) {
-        throw new Error('Invalid catalog');
+      if (!Array.isArray(catalog.parts) || catalog.parts.length !== recordings.length ||
+          catalog.parts.some((part, i) => part?.id !== recordings[i].id ||
+            part.audio !== recordings[i].audio || part.duration !== recordings[i].duration ||
+            !Array.isArray(part.transcriptVersions) || part.transcriptVersions.length !== 2)) {
+        throw new Error('Invalid recording list');
       }
-      if (controller.signal.aborted) return;
+      if (catalogRequest !== controller) return;
       list.replaceChildren();
       catalog.parts.forEach(addPart);
-      introduction.textContent = typeof catalog.introduction === 'string' ? catalog.introduction.trim() : '';
-      introduction.hidden = !introduction.textContent;
-    } catch (error) {
-      if (controller.signal.aborted) return;
+      introduction.hidden = true;
+    } catch {
+      if (catalogRequest !== controller) return;
       players.forEach(player => player.dispose());
       players.clear();
-      const notice = document.createElement('p');
-      notice.className = 'audio-status is-error';
-      notice.setAttribute('role', 'status');
-      notice.textContent = 'The recordings could not load.';
-      const retry = makeButton('Retry loading recordings', 'Try again');
-      retry.addEventListener('click', loadCatalog);
-      list.replaceChildren(notice, retry);
+      list.replaceChildren();
+      recordings.forEach(addPart);
     } finally {
+      clearTimeout(timeout);
       if (catalogRequest === controller) {
         catalogRequest = null;
         list.removeAttribute('aria-busy');
@@ -715,6 +774,7 @@
       return;
     }
     catalogRequest?.abort();
+    catalogRequest = null;
     players.forEach(player => player.dispose());
     players.clear();
   });
