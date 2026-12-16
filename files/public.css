@@ -50,3 +50,36 @@
 @media (max-width: 30rem) {
   .character-details > div { grid-template-columns: 1fr; gap: .125rem; }
 }
+
+/* The locked view keeps the same type and dark tones as the player. */
+body:not(.is-unlocked) {
+  background: radial-gradient(ellipse at 50% 40%, #271720 0%, transparent 64%), #0a0a0a;
+}
+body:not(.is-unlocked) .entry {
+  grid-template-rows: auto auto;
+  align-content: center;
+  padding-block: 1rem clamp(2rem, 12svh, 9rem);
+  gap: clamp(2.5rem, 7svh, 5rem);
+}
+body:not(.is-unlocked) .entry h1 {
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  padding-bottom: 0;
+}
+.files-header, .input-label, .form-message { font-size: .9375rem; }
+.lock-mark { display: block; width: 1.75rem; margin: 0 auto 1.5rem; color: #d8bcc9; }
+.is-unlocked .lock-mark { display: none; }
+.unlock-form { width: min(100%, 22rem); }
+.input-label { letter-spacing: normal; margin-bottom: .625rem; }
+.passcode-field { border: 1px solid #695863; background: #ffffff06; border-radius: .75rem; }
+.passcode-field input { font-size: 1.0625rem; letter-spacing: normal; padding: .875rem 0 .875rem 1rem; }
+.passcode-field input:focus-visible { outline: none; }
+.passcode-field:focus-within { border-color: #fbdae5; box-shadow: 0 0 0 2px #fbdae535; }
+#show-password { background: transparent; border: none; padding-inline: 1rem; font-size: .9375rem; color: #ebd2dc; }
+#unlock { display: block; width: 100%; margin-top: 1rem; min-height: 3.25rem; border: none; border-radius: .75rem; background: #f2f2ef; color: #120f11; font-size: 1rem; font-weight: 600; }
+#unlock:hover { background: #fff; }
+.form-message { text-align: center; }
+@media (max-width: 30rem) {
+  .is-unlocked .files-header a[data-private] { order: 1; }
+  .is-unlocked .files-header { justify-content: space-between; }
+  .is-unlocked .lock-button { margin-left: 25%; }
+}

@@ -1,61 +1,135 @@
 (() => {
   'use strict';
 
-  const mediaOrigin = 'https://dashboard.oluwaseuno.com';
-  const catalogPath = mediaOrigin + '/api/files/recordings';
-  // Keep every clip playable even if the timed transcript service is unavailable.
-  const recordings = [78, 50.3, 20, 65, 50, 30, 25.98, 24.9, 78.48].map((duration, i) => ({
-    id: `part-${i + 1}`,
-    title: i === 8 ? 'Ending conversation' : `Important part ${i + 1}`,
-    duration,
-    audio: `${mediaOrigin}/files-media/part-${i + 1}.m4a`,
-    transcript: 'The synchronized transcript could not load. You can still play this recording.'
-  }));
+  const address = 'https://dashboard.oluwaseuno.com/api/files/unlock';
+  const form = document.querySelector('#unlock-form');
+  const field = document.querySelector('#password');
+  const show = document.querySelector('#show-password');
+  const submit = document.querySelector('#unlock');
+  const notice = document.querySelector('#unlock-message');
+  const title = document.querySelector('#files-title');
+  const profile = document.querySelector('#private-profile');
   const list = document.querySelector('#files-list');
-  const introduction = document.querySelector('#files-introduction');
   const players = new Set();
-  let catalogRequest = null;
   let playbackRequest = 0;
-  let loaderReady;
+  let session = null;
 
-  // Load from the recording host without cookies. A typed audio blob lets the
-  // browser seek locally even when the static host ignores HTTP byte ranges.
-  function fetchClip(number) {
-    if (!window.MessageChannel || !window.URL.createObjectURL) return null;
-    if (!loaderReady) {
-      loaderReady = new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.hidden = true;
-        frame.title = 'Recording loader';
-        frame.referrerPolicy = 'no-referrer';
-        frame.src = mediaOrigin + '/api/files/audio';
-        const timer = setTimeout(() => resolve(null), 6000);
-        frame.onload = () => {
-          clearTimeout(timer);
-          resolve(frame.contentWindow);
-        };
-        document.body.append(frame);
-      });
-    }
-    return loaderReady.then(target => {
-      if (!target) return null;
-      return new Promise(resolve => {
-        const channel = new MessageChannel();
-        const timer = setTimeout(() => finish(null), 12000);
-        function finish(bytes) {
-          clearTimeout(timer);
-          channel.port1.close();
-          resolve(bytes);
-        }
-        channel.port1.onmessage = ({data}) => {
-          const valid = data instanceof ArrayBuffer && data.byteLength > 12 &&
-            data.byteLength <= 2000000 && new DataView(data).getUint32(4) === 0x66747970;
-          finish(valid ? data : null);
-        };
-        target.postMessage(number, mediaOrigin, [channel.port2]);
-      });
-    }).catch(() => null);
+  function visibility(visible) {
+    field.type = visible ? 'text' : 'password';
+    show.textContent = visible ? 'Hide' : 'Show';
+    show.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
   }
+  function setBusy(busy) {
+    field.disabled = submit.disabled = show.disabled = busy;
+    form.setAttribute('aria-busy', String(busy));
+  }
+  function message(text, error = false) {
+    notice.classList.toggle('is-error', error);
+    notice.textContent = text;
+  }
+  function lock(focus = false) {
+    const previous = session;
+    session = null;
+    previous?.controller.abort();
+    playbackRequest++;
+    players.forEach(player => player.dispose());
+    players.clear();
+    list.replaceChildren();
+    profile.replaceChildren();
+    document.querySelectorAll('[data-private]').forEach(el => { el.hidden = true; });
+    document.body.classList.remove('is-unlocked');
+    form.hidden = false;
+    field.value = '';
+    field.removeAttribute('aria-invalid');
+    visibility(false);
+    setBusy(false);
+    message('');
+    if (focus) {
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      window.scrollTo(0, 0);
+      field.focus({ preventScroll: true });
+    }
+  }
+
+  async function decrypt(id, owner) {
+    const signal = AbortSignal.any([owner.controller.signal, AbortSignal.timeout(25000)]);
+    const response = await fetch('/assets/private-files/' + id + '.enc?v=lock-20261216', {
+      signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'
+    });
+    if (!response.ok) throw new Error('Unavailable');
+    const sealed = new Uint8Array(await response.arrayBuffer());
+    if (session !== owner || sealed.length < 29) throw new Error('Unavailable');
+    return crypto.subtle.decrypt({
+      name: 'AES-GCM', iv: sealed.subarray(0, 12),
+      additionalData: new TextEncoder().encode('files.v2/' + id)
+    }, owner.key, sealed.subarray(12));
+  }
+
+  async function openFiles(event) {
+    event.preventDefault();
+    if (session || form.hidden) return;
+    if (!window.crypto?.subtle) {
+      message('Open the secure HTTPS page to unlock your files.', true);
+      return;
+    }
+    const owner = { controller: new AbortController(), key: null };
+    session = owner;
+    field.removeAttribute('aria-invalid');
+    visibility(false);
+    setBusy(true);
+    message('Unlocking…');
+    let errorText = 'Couldn’t open the files. Please try again.';
+    try {
+      const request = fetch(address, {
+        method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: field.value }),
+        signal: AbortSignal.any([owner.controller.signal, AbortSignal.timeout(15000)])
+      });
+      field.value = '';
+      const response = await request;
+      if (session !== owner) return;
+      if (!response.ok) {
+        if ([400, 401].includes(response.status)) errorText = 'Incorrect password. Please try again.';
+        if (response.status === 429) errorText = 'Too many attempts. Try again in a few minutes.';
+        throw new Error('Locked');
+      }
+      const { key } = await response.json();
+      owner.key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(key), c => c.charCodeAt(0)),
+        'AES-GCM', false, ['decrypt']);
+      if (session !== owner) return;
+      const data = JSON.parse(new TextDecoder().decode(await decrypt('catalog', owner)));
+      if (session !== owner) return;
+      if (typeof data.profile !== 'string' || !Array.isArray(data.parts) || data.parts.length !== 9 ||
+          data.parts.some((part, i) => part.id !== 'part-' + (i + 1) || !Array.isArray(part.transcriptVersions))) {
+        throw new Error('Invalid catalog');
+      }
+      // Only the authenticated, pre-existing page markup is inserted here.
+      profile.innerHTML = data.profile;
+      document.body.classList.add('is-unlocked');
+      document.querySelectorAll('[data-private]').forEach(el => { el.hidden = false; });
+      form.hidden = true;
+      message('');
+      data.parts.forEach(addPart);
+      title.focus({ preventScroll: true });
+      if (['#personal-information', '#files-list'].includes(location.hash)) {
+        document.querySelector(location.hash)?.scrollIntoView();
+      }
+    } catch {
+      if (session !== owner) return;
+      lock();
+      message(errorText, true);
+      if (errorText.startsWith('Incorrect')) field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
+  }
+
+  show.addEventListener('click', () => visibility(field.type === 'password'));
+  form.addEventListener('submit', openFiles);
+  document.querySelector('#lock-files').addEventListener('click', () => lock(true));
+  window.addEventListener('pagehide', () => lock());
+  window.addEventListener('pageshow', event => { if (event.persisted) lock(); });
+  lock();
 
   function formatTime(seconds) {
     const value = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
@@ -215,10 +289,9 @@
     heading.textContent = partName;
     article.setAttribute('aria-labelledby', heading.id);
     player.append(number, heading);
-    const downloadPath = recordings[index].audio;
+    const owner = session;
     const audio = document.createElement('audio');
     audio.preload = 'none';
-    audio.src = downloadPath;
     audio.hidden = true;
     const controls = document.createElement('div');
     controls.className = 'audio-controls';
@@ -490,12 +563,17 @@
     let observer;
     function prepareClip() {
       observer?.disconnect();
+      if (disposed || owner !== session) return;
       if (preparation !== undefined) return preparation;
-      const loading = fetchClip(index + 1);
-      preparation = loading && loading.then(bytes => {
-        if (!bytes || disposed) return;
+      preparation = decrypt(part.id, owner).then(bytes => {
+        if (disposed || owner !== session) return;
         objectUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/mp4' }));
         audio.src = objectUrl;
+      }).catch(() => {
+        preparation = undefined;
+        if (disposed || owner !== session) return;
+        status.textContent = 'Audio could not load. Press play to try again.';
+        status.classList.add('is-error');
       });
       return preparation;
     }
@@ -654,9 +732,10 @@
           return;
         }
       }
+      if (!objectUrl) return;
       if (!audio.hasAttribute('src') || audio.error) {
         status.textContent = 'Loading audio…';
-        audio.src = objectUrl || downloadPath;
+        audio.src = objectUrl;
         audio.load();
       }
       pendingPosition = Number.isFinite(position) ? position : null;
@@ -723,6 +802,7 @@
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
         objectUrl = null;
+        preparation = undefined;
       }
       status.textContent = 'Playback failed. Press play to load the audio again.';
       status.classList.add('is-error');
@@ -731,52 +811,4 @@
     });
   }
 
-  async function loadCatalog() {
-    if (catalogRequest) return;
-    const controller = new AbortController();
-    catalogRequest = controller;
-    list.hidden = false;
-    list.setAttribute('aria-busy', 'true');
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    try {
-      const response = await fetch(catalogPath, { signal: controller.signal, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
-      if (!response.ok) throw new Error('Catalog unavailable');
-      const catalog = await response.json();
-      if (!Array.isArray(catalog.parts) || catalog.parts.length !== recordings.length ||
-          catalog.parts.some((part, i) => part?.id !== recordings[i].id ||
-            part.audio !== recordings[i].audio || part.duration !== recordings[i].duration ||
-            !Array.isArray(part.transcriptVersions) || part.transcriptVersions.length !== 2)) {
-        throw new Error('Invalid recording list');
-      }
-      if (catalogRequest !== controller) return;
-      list.replaceChildren();
-      catalog.parts.forEach(addPart);
-      introduction.hidden = true;
-    } catch {
-      if (catalogRequest !== controller) return;
-      players.forEach(player => player.dispose());
-      players.clear();
-      list.replaceChildren();
-      recordings.forEach(addPart);
-    } finally {
-      clearTimeout(timeout);
-      if (catalogRequest === controller) {
-        catalogRequest = null;
-        list.removeAttribute('aria-busy');
-      }
-    }
-  }
-
-  window.addEventListener('pagehide', event => {
-    playbackRequest += 1;
-    if (event.persisted) {
-      players.forEach(player => player.audio.pause());
-      return;
-    }
-    catalogRequest?.abort();
-    catalogRequest = null;
-    players.forEach(player => player.dispose());
-    players.clear();
-  });
-  loadCatalog();
 })();

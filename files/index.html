@@ -4,116 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="The files.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; connect-src 'self' https://dashboard.oluwaseuno.com; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self'">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/files.css?v=20261020-ending">
-  <link rel="stylesheet" href="/files/public.css?v=clips-2">
-  <script src="/assets/files.js?v=original-clips-20261210" defer></script>
+  <link rel="stylesheet" href="/files/public.css?v=lock-20261216">
+  <script src="/assets/files.js?v=lock-20261216" defer></script>
   <title>The files. — Oluwaseun Omodele</title>
 </head>
-<body class="is-unlocked">
+<body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="files-header">
-    <a href="/" class="back-link"><span aria-hidden="true">↖</span> Portfolio</a>
-    <a class="back-link" href="#personal-information">Personal information</a>
-    <a class="back-link" href="#files-list">Recordings</a>
+    <a class="back-link" href="/">Portfolio</a>
+    <a class="back-link" data-private href="#personal-information" hidden>Personal information</a>
+    <a class="back-link" data-private href="#files-list" hidden>Recordings</a>
+    <button type="button" id="lock-files" class="lock-button" data-private hidden>Lock files</button>
   </header>
   <main id="main" class="files-main">
-    <section class="entry" id="entry" aria-labelledby="files-title">
-      <h1 id="files-title" tabindex="-1">The files.</h1>
-    </section>
-    <div class="profile-sections">
-    <section aria-labelledby="personal-information">
-      <h2 id="personal-information">Personal information</h2>
-      <div class="profile-fields">
-        <dl class="character-details">
-          <div><dt>Gender</dt><dd>Female</dd></div>
-        </dl>
-        <table>
-          <caption>Names</caption>
-          <thead><tr><th scope="col">Name</th><th scope="col">Type</th></tr></thead>
-          <tbody>
-            <tr><td>Kodilichukwu Eziafa Mbuba</td><td>Primary</td></tr>
-            <tr><td>Kodi Mbuba</td><td>Preferred</td></tr>
-          </tbody>
-        </table>
-        <div>
-          <h3>Addresses</h3>
-          <table>
-            <caption>Mailing Address</caption>
-            <thead><tr><th scope="col">Address</th><th scope="col">From</th></tr></thead>
-            <tbody><tr><td>8619 Beaming Creek Ct, Richmond, TX 77406-3528, Fort Bend</td><td>Current</td></tr></tbody>
-          </table>
-          <table>
-            <caption>Permanent Address</caption>
-            <thead><tr><th scope="col">Address</th><th scope="col">From</th></tr></thead>
-            <tbody><tr><td>8619 Beaming Creek Ct, Richmond, TX 77406-3528, Fort Bend</td><td>Current</td></tr></tbody>
-          </table>
-        </div>
-        <table>
-          <caption>Emergency Contacts</caption>
-          <thead><tr><th scope="col">Contact</th><th scope="col">Phone</th><th scope="col">Preferred</th></tr></thead>
-          <tbody><tr><td>Uchenna,Mbuba</td><td>+1 281/777-8676</td><td>Preferred Contact</td></tr></tbody>
-        </table>
-        <div>
-          <h3>Change forgotten password help</h3>
-          <dl class="character-details">
-            <div><dt>Question 1</dt><dd>x</dd></div>
-            <div><dt>Response 1</dt><dd>x</dd></div>
-            <div><dt>Question 2</dt><dd>x</dd></div>
-            <div><dt>Response 2</dt><dd>x</dd></div>
-          </dl>
-        </div>
-        <div>
-          <h3>Emergency Notification System</h3>
-          <h4>Contact Information</h4>
-          <dl class="character-details">
-            <div><dt>Cell Phone Number</dt><dd>x</dd></div>
-            <div><dt>Personal Email Address 1</dt><dd>x</dd></div>
-            <div><dt>Personal Email Address 2</dt><dd>x</dd></div>
-          </dl>
-        </div>
-        <div>
-          <h3>Contact Details</h3>
-          <table>
-            <caption>Email</caption>
-            <thead><tr><th scope="col">Email</th><th scope="col">Type</th><th scope="col">Preferred</th></tr></thead>
-            <tbody>
-              <tr><td>kembuba@uh.edu</td><td>UH - Houston</td><td>Preferred Email</td></tr>
-              <tr><td>kembuba@uh.edu</td><td>Business</td><td>Not Preferred</td></tr>
-              <tr><td>kembuba@cougarnet.uh.edu</td><td>UH CougarNet</td><td>Not Preferred</td></tr>
-              <tr><td>mbubakodi@gmail.com</td><td>Destination</td><td>Not Preferred</td></tr>
-            </tbody>
-          </table>
-          <table>
-            <caption>Phone</caption>
-            <thead><tr><th scope="col">Phone</th><th scope="col">Type</th><th scope="col">Preferred</th></tr></thead>
-            <tbody>
-              <tr><td>+1 832/298-2807</td><td>Mobile</td><td>Preferred Phone</td></tr>
-              <tr><td>832/298-2807</td><td>Home</td><td>Not Preferred</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <section class="entry" aria-labelledby="files-title">
+      <div class="title-block">
+        <svg class="lock-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="12" rx="3"></rect>
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"></path>
+        </svg>
+        <h1 id="files-title" tabindex="-1">The files.</h1>
       </div>
+      <form id="unlock-form" class="unlock-form" method="post" hidden>
+        <label class="input-label" for="password">Password</label>
+        <div class="passcode-field">
+          <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="64" aria-describedby="unlock-message" required>
+          <button id="show-password" type="button" aria-label="Show password">Show</button>
+        </div>
+        <button type="submit" id="unlock">Unlock files</button>
+        <p id="unlock-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+      <noscript><p class="noscript-message">Turn on JavaScript to unlock this page.</p></noscript>
     </section>
-    </div>
-    <p id="files-introduction" class="files-introduction" hidden></p>
-    <noscript>
-      <p class="noscript-message">Original recordings</p>
-      <ol>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-1.m4a">Important part 1</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-2.m4a">Important part 2</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-3.m4a">Important part 3</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-4.m4a">Important part 4</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-5.m4a">Important part 5</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-6.m4a">Important part 6</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-7.m4a">Important part 7</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-8.m4a">Important part 8</a></li>
-        <li><a href="https://dashboard.oluwaseuno.com/files-media/part-9.m4a">Ending conversation</a></li>
-      </ol>
-    </noscript>
-    <section id="files-list" class="files-list" aria-label="Recordings and transcripts"></section>
+    <div id="private-profile" data-private hidden></div>
+    <section id="files-list" data-private class="files-list" aria-label="Recordings and transcripts" hidden></section>
   </main>
 </body>
 </html>
