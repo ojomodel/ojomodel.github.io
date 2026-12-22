@@ -1,0 +1,31 @@
+/* Retain the shared wishlist grid, product controls and portfolio type. */
+.birthday-hero h1 { font-size: clamp(48px, 8vw, 90px); }
+#christmas-messages { min-width: 0; margin-bottom: 0; }
+#christmas-messages:empty { display: none; }
+.christmas-total {
+  margin-left: auto;
+  color: var(--muted);
+  font: 400 11px/1.7 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.christmas-total strong { color: var(--text); font-weight: 700; }
+.birthday-list { padding-top: 0; }
+.birthday-shell .gift-row:first-child { border-top: 0; }
+.birthday-shell .gift-image.is-studio img {
+  border-radius: 12px;
+  background: white;
+  padding: 6%;
+  object-fit: contain;
+}
+.birthday-shell .gift-image figcaption { font-size: 10px; }
+.birthday-shell .gift-link { font-size: 12px; }
+.birthday-footnote { margin-top: 0; border-top: 0; }
+@media (max-width: 780px) {
+  .birthday-hero h1 { font-size: clamp(44px, 14vw, 66px); }
+  .birthday-shell .gift-image figcaption { font-size: 9px; overflow-wrap: anywhere; }
+  .birthday-shell .gift-link { font-size: 11px; }
+  .birthday-shell .gift-price small { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .christmas-total { margin-left: 0; flex-basis: 100%; }
+}
