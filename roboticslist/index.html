@@ -238,6 +238,67 @@ html:has(dialog[open]){overflow:hidden}
  .line>.shop{min-width:91px;max-width:101px}
  .line>.priceBox b{font-size:14px}
  .line>.priceBox small{font-size:11px}
+}
+
+/* Project gallery and component index */
+.assembly{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);margin-bottom:15px}
+.showcase{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(275px,1fr);align-items:stretch}
+.overview{position:relative;display:block;width:100%;cursor:zoom-in;align-self:center;background:var(--raise);line-height:0}
+.overview img{display:block;aspect-ratio:3/2;width:100%;height:auto;object-fit:contain}
+.overview>span{position:absolute;bottom:12px;right:12px;border-radius:50%;width:38px;height:38px;background:rgba(255,255,255,.93);color:#1b2224;display:grid;place-items:center;box-shadow:0 1px 6px #0002}
+.overview:focus-visible{outline-offset:-3px}
+.legend{display:flex;flex-direction:column;align-self:center;padding:19px clamp(16px,1.9vw,28px);align-items:flex-start}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.legend h3{font-size:clamp(20px,1.75vw,26px);line-height:1.18;letter-spacing:-.035em;margin:7px 0 10px;font-weight:600;text-wrap:balance}
+.legend p,.materials p{font-size:14px;color:var(--muted);line-height:1.55;text-wrap:pretty}
+.highlights,.variant{display:flex;flex-wrap:wrap;gap:6px}
+.highlights{margin-top:13px}
+.featured{min-height:30px;background:var(--raise);font-weight:500;font-size:12px;color:var(--ink);border-radius:5px;line-height:1.35;padding:5px 9px}
+.featured:hover,.component:hover{background:var(--tone);color:var(--green)}
+.see-parts{min-height:40px;margin-top:15px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:600;padding:7px 14px;gap:12px}
+.see-parts:hover,.variant button:hover,#project-view button:hover{background:var(--raise)}
+.see-parts[aria-expanded=true] .ic{transform:rotate(180deg)}
+.variant{border-bottom:1px solid var(--line);padding:10px 14px}
+.variant button{font-weight:550;font-size:13px;min-height:36px;padding:6px 13px;color:var(--muted);border-radius:6px}
+.variant button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.materials{padding:20px 22px;border-top:1px solid var(--line)}
+.materials h4{margin:18px 0 6px;letter-spacing:-.02em;font-size:15px}
+.materials .fine{font-size:12px;margin-top:15px}
+.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:5px 12px}
+.component{justify-content:start;gap:12px;text-align:left;border-radius:6px;padding:8px}
+.component img{background:white;object-fit:contain;border:1px solid var(--line);border-radius:5px;flex:none}
+.component strong,.component small{display:block;overflow-wrap:anywhere}
+.component strong{font-weight:600;font-size:13px}
+.component small{font-size:12px;line-height:1.45;color:var(--muted)}
+#project-view{width:min(96vw,1538px);max-width:none;max-height:96dvh;padding:0;margin:auto;overflow:hidden}
+.view-tools{display:flex;align-items:center;gap:8px;padding:9px 11px 9px 18px;border-bottom:1px solid var(--line)}
+.view-tools h2{font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:1.2;margin:0 auto 0 0}
+.view-tools button{border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:550;min-height:40px;flex:none}
+#zoom-label{padding:0 12px}
+#project-close{width:40px}
+#project-stage{position:relative;overflow:auto;max-height:calc(96dvh - 78px);overscroll-behavior:contain;background:var(--raise)}
+#project-photo{display:block;width:min(100%,calc((96dvh - 78px)*1.5));height:auto;margin:0 auto;cursor:zoom-in;user-select:none;aspect-ratio:3/2;object-fit:contain}
+#project-stage.actual #project-photo{width:max(1536px,155%);cursor:zoom-out;max-width:none}
+#project-stage.actual{touch-action:pan-x pan-y pinch-zoom}
+#project-stage.dragging #project-photo{cursor:grabbing}
+@media(max-width:1100px){
+.showcase{grid-template-columns:minmax(0,1.3fr) minmax(265px,1fr)}
+.legend{padding:16px 18px}.highlights{margin-top:9px}.see-parts{margin-top:11px}.legend p{font-size:13px}
+}
+@media(max-width:700px){
+.showcase{display:block}.legend{padding:18px}.legend p{font-size:14px}
+.legend h3{margin:6px 0 8px;font-size:21px}
+.materials{padding:15px}.variant{padding:8px;gap:3px}.variant button{font-size:12px;padding:5px 9px;flex:auto}
+.highlights{margin-top:13px}
+.featured{min-height:33px}.see-parts{margin-top:15px;min-height:42px;width:100%}
+.view-tools{gap:6px;padding:7px 8px 7px 12px}.view-tools h2{font-size:14px}
+#zoom-label{font-size:12px;padding:0 8px}
+#project-stage.actual #project-photo{width:clamp(780px,235vw,1536px)}
+.component{padding:8px 2px}.matrix{gap:3px}
+}
+@media(max-height:400px){
+#project-stage{max-height:calc(96dvh - 68px)}
+#project-photo{width:min(100%,calc((96dvh - 68px)*1.5))}
 }</style>
 </head>
 <body>
@@ -352,6 +413,11 @@ SOFTWARE.
 <p>Tap any photo to enlarge it. Photos marked “Example” show a similar part. Use the chevron for model differences, supplier prices and fit notes. When the store price is unavailable, a named supplier provides the price reference. Select one compatible option for each job.</p>
 <h3>Have it</h3>
 <p>Check the box when you have the part. Your marks stay in this browser and follow the part across projects.</p></div></dialog>
+<dialog id="project-view" aria-labelledby="project-title">
+<div class="view-tools"><h2 id="project-title"></h2><button type="button" id="zoom-label" aria-pressed="false">Zoom in</button><button id="project-close" type="button" aria-label="Close preview" autofocus><svg class="ic" aria-hidden="true"><use href="#iX"/></svg></button></div>
+<div id="project-stage" tabindex="0" role="region" aria-label="Project image"><img id="project-photo" alt="" draggable="false"></div>
+</dialog>
+<script type="application/json" id="build-data">{"1":{"title":"Servo angle tester","desc":"A dial sets the angle. A magnetic sensor above the servo checks where the shaft actually lands.","note":"Print a removable pointer and clamp. Mount one servo at a time. Size the clamp and power supply for the servo you test.","features":["fs90|FS90 servo","rotary|EC11 dial","as5600|AS5600 sensor"],"groups":[["Control panel","devkit oled96 rotary encoder-knob push-no cutoff"],["Measurement and drive","fs90 as5600 diametric servo-extension cap470"],["Frame and connections","base-ply guard-pc petg fasteners nylon-standoffs perf40 header-m signal26 power20-red usb-data five jack"],["Interchangeable test servo","mg996r"]],"qty":{"fs90":"1 for angle tests","mg996r":"1 alternative servo","five":"For the single FS90 setup","diametric":"Centered over the shaft"},"src":"projects/build-1-a34d52fe89.webp"},"2":{"title":"Cable flex tester","desc":"A small servo bends the cable between two padded clamps. An OLED shows the cycle count as the controller checks for breaks.","note":"Use a disconnected cable sample. Print the fixed and moving clamps, then line both with silicone.","features":["fs90|FS90 servo","lever-limit|Limit switch","oled96|OLED counter"],"groups":[["Flex mechanism","fs90 servo-extension lever-limit grip-sheet two-core pcb-terminal"],["Controller and wiring","devkit perf40 signal26 header-m cap470 usb-data five jack oled96 push-no"],["Fixture","petg base-ply guard-pc fasteners nylon-standoffs"]],"qty":{"fs90":"1 for the moving clamp","grip-sheet":"Cut two pads","five":"Servo power","oled96":"Cycle count display"},"short":"With counter","src":"projects/build-2-a9738e0cdc.webp"},"3":{"title":"Encoder motor test stand","desc":"A dial sets the motor speed. The encoder measures rotation while a separate sensor tracks current.","note":"The clear shield covers the rotating hub. Check that the mounting bracket and encoder lead match the motor.","features":["motor5139|Pololu 5139","drv8833|DRV8833 driver","ina219|INA219 sensor"],"groups":[["Motor and mount","motor5139 motor-lead motor-bracket hub3"],["Drive and readings","drv8833 ina219 devkit b10k cap100 cutoff"],["Frame and connections","guard-pc base-ply perf40 petg fasteners nylon-standoffs signal26 power20-red usb-data hm310"]],"qty":{"motor5139":"6 V · 100.37∶1","hub3":"For a 3 mm D-shaft","hm310":"Bench test supply"},"short":"Basic stand","src":"projects/build-3-230f393663.webp"},"4":{"title":"Four-finger glove rig","desc":"Four flex sensors read finger movement. Servo drums pull braided lines through guides on the jointed test hand.","note":"Test one finger first. Use the jointed hand for powered movement. Disconnect the tendons before fit checks. Print 5 mm-radius drums with quick releases.","features":["flex|4 flex sensors","fs90|4 FS90 servos","line|0.5 mm line"],"groups":[["Hand and feedback","hand glove flex resistor-kit devkit"],["Tendons and motion","fs90 line ptfe elastic strap shrink servo-extension"],["Controller mount","petg perf40 signal26 power20-red cap470 usb-data fasteners nylon-standoffs hm310 cutoff"]],"qty":{"flex":"4 × 55 mm · 25 kΩ","fs90":"4 servos for 4 fingers","resistor-kit":"4 × 22 kΩ","line":"0.5 mm tendons","strap":"2 straps","hm310":"Bench test supply"},"short":"Back of hand","src":"projects/build-4-60238aef6d.webp"},"5":{"title":"Handheld simulator controller","desc":"Two analog joysticks and a small display fit inside a printed case. The open panel shows the USB controller and switch wiring.","note":"Connect the controller to a computer over native USB. Actual flight uses a separate matched radio and receiver.","features":["usb-s3|ESP32-S3","xy-stick|2 KY-023 sticks","oled96|SSD1306 OLED"],"groups":[["Controls","xy-stick spdt-toggle push-no oled96 lsm6dsox"],["Main board and case","usb-s3 uc signal26 perf40 header-m petg fasteners m3-inserts"]],"qty":{"xy-stick":"2 dual-axis modules","lsm6dsox":"Optional tilt input"},"short":"Front","src":"projects/build-5-2f21c29fc1.webp"},"7":{"title":"Analog FPV goggles","desc":"A receiver screen sits inside a light-blocking shell. A Fresnel lens, foam seal and adjustable strap make up the viewing side.","note":"Check the lens distance before cutting the shell. The AKK F11 camera goes on the drone. Wired and digital FPV are separate options.","features":["moneagle|Moneagle 5″","fresnel-sheet|Fresnel lens","goggle-pad|Foam cushion"],"groups":[["Viewing assembly","moneagle fresnel-sheet black-board goggle-pad goggle-strap fasteners petg"],["Matching airborne video link","f11 fpv-bec"]],"qty":{"f11":"On the drone","goggle-strap":"Only if the face pad has no strap"},"short":"Analog","src":"projects/build-7-035a97decb.webp"},"8":{"title":"Camera quadcopter","desc":"A four-motor X500 frame carries the flight controller, GPS, radio receiver, battery and a small analog video camera.","note":"This version uses the Pixhawk 6C kit with a PM02 V3 power module, M10 GPS and 915 MHz telemetry. Check what comes in the kit before ordering extras.","features":["x500-6c|X500 V2 · 6C","flight-pack|4S battery","f11|AKK F11"],"groups":[["Frame, radio and battery","x500-6c rc-i6x flight-pack"],["Camera and power","f11 fpv-bec petg"],["Ground equipment","moneagle m4ac bench-scale"]],"qty":{"x500-6c":"Pixhawk 6C · PM02 V3 · M10 GPS"},"short":"Full frame","src":"projects/build-8-8e82581454.webp"},"9":{"title":"Camera sorting conveyor","desc":"A geared motor moves the belt past an overhead camera. A servo gate directs each part into one of two bins.","note":"The plan calls for a 60 mm belt. The listed stock is 100 mm wide. Check the cut width, loop length and roller fit. Reuse the bearings supplied with the rollers.","features":["motor5139|Pololu 5139","cv|2 rollers","fs90|FS90 gate"],"groups":[["Drive and belt","motor5139 motor-lead motor-bracket drv8833 hub3 belt cv ina219 tiny"],["Camera and gate","uvc lighting mini fs90 servo-extension bins"],["Frame and controls","devkit petg perf40 signal26 power20-red cap470 cap100 fasteners nylon-standoffs hm310 cutoff lever-limit"]],"qty":{"belt":"60 mm design · 100 mm stock","cv":"2 × 25 mm rollers","bins":"2 collection bins","fs90":"1 gate servo","hm310":"Bench test supply","uvc":"USB camera for the host computer","lever-limit":"Optional end stop","ina219":"Optional current monitor","tiny":"4 for a custom roller set · skip for rollers with bearings"},"src":"projects/build-9-5d00ccedf6.webp"},"10":{"title":"Eight-servo robot dog","desc":"Two joints per leg move the four printed legs. A motion sensor measures tilt while the robot sits on a test stand.","note":"Try one two-servo leg first. Measure the load before choosing the supply and fuse. Check whether the eight power and return pairs need a second distribution block.","features":["fs90|8 FS90 servos","pca|PCA9685 board","lsm6dsox|LSM6DSOX sensor"],"groups":[["Legs and stand","fs90 pivot foot petg fasteners m3-inserts"],["Control and sensing","devkit pca lsm6dsox servo-extension signal26 perf40 usb-data"],["Power distribution","bus2 power20-red mini-holder cap470 cutoff hm310"]],"qty":{"fs90":"8 servos · 2 per leg","foot":"4 pads","bus2":"Check the number of power and return terminals","mini-holder":"Match the fuse to the load and wiring","hm310":"Bench tests only · confirm required current"},"src":"projects/build-10-d664291036.webp"},"11":{"title":"Solar camera backup","desc":"A folding panel feeds a portable power station. A USB meter monitors the load from a small tracking camera.","note":"Check for a DC8020 to USB-C adapter in the bundle. The demo load uses a USB camera setup. The mini panels and hinges below are for a separate model.","features":["jackery-300|Explorer 300 Plus + SolarSaga 40 W","usb-meter|USB-C meter"],"groups":[["Power station and panel","jackery-300"],["Example USB load and meter","usb-meter xiao ws uc pn five jack perf40 petg"]],"qty":{"jackery-300":"Station and 40 W folding panel","xiao":"Example recording device"},"short":"Power station","src":"projects/build-11-3945720a1d.webp"},"tools":{"title":"Soldering and test station","desc":"A soldering and test area with a heat-resistant mat, fume extraction and hand tools.","note":"Use one soldering station and one bench supply. The other models are alternatives.","features":["zd98|ZD-98 station","meter|AN8008 meter","hm310|HM310 supply"],"groups":[["Bench equipment","zd98 hm310 meter extractor silicone-mat hands safety-glasses vetin-gun"],["Assembly tools","stripper flush pliers tweezers hex-driver caliper insert-tip"],["Soldering and insulation","solder-roll sra-flux wick pump tubing"]],"qty":{},"short":"Close-up","src":"projects/build-tools-0a302bb3e1.webp"},"parts":{"title":"Parts for the bench","desc":"The small boards, wires and fittings that go into different builds. Open the component list for model numbers and close-ups.","note":"Reuse these across projects. Choose the wire gauge, connector and supply for each build.","features":["devkit|ESP32-DevKitC","perf40|4 × 6 cm perfboard","header-m|2.54 mm headers"],"groups":[["Controller and connections","devkit perf40 header-m header-f xh-pair servo-extension usb-data fs90 oled96 lsm6dsox"],["Power and control","signal26 power20-red power20-black cutoff push-no resistor-kit cap470 cap100 cap100n mini-holder mini-fuses lever-limit pcb-terminal jack rotary"],["Mounting hardware","fasteners m3-inserts m2-inserts nylon-standoffs tubing"]],"qty":{"fs90":"Positional servo for shared fixtures"},"src":"projects/build-parts-5628029640.webp"},"6a":{"title":"Wi-Fi camera","desc":"The XIAO Sense carries its own camera and storage. Two micro servos turn and tilt the printed bracket.","note":"Start with the camera supplied with the Sense. The wide-angle ribbon camera is an optional swap. Keep motor power separate from the controller.","features":["xiao|XIAO S3 Sense","pn|2 SG90 servos","ws|32 GB microSD"],"groups":[["Camera head","xiao ws pn"],["Power and wiring","five jack ff wire servo-extension cap470 uc"],["Base and supports","petg perf40 header-m fasteners nylon-standoffs"]],"qty":{"pn":"2 SG90s and a bracket","ws":"Optional local recording"},"short":"Wi-Fi","src":"projects/build-6a-0deb9072e2.webp"},"6b":{"title":"USB night-vision camera","desc":"The infrared camera sends USB video to the computer. The XIAO ESP32-C3 controls the pan and tilt servos on the bracket.","note":"Print a mount for the 38 × 38 mm B0506. Use the computer for recording and a separate 5 V supply for the servos.","features":["ard0506|Arducam B0506","c3|XIAO ESP32-C3","pn|2 SG90 servos"],"groups":[["Camera and motion","ard0506 c3 pn long uc"],["Power and wiring","five jack wire servo-extension cap470 ff"],["Base and supports","perf40 petg header-m fasteners nylon-standoffs led umb"]],"qty":{"pn":"2 SG90s and a bracket","led":"Optional recording indicator","umb":"Optional cover · check lens diameter"},"short":"Night vision","src":"projects/build-6b-cab9103f9b.webp"},"6s":{"title":"Stepper pan and servo tilt","desc":"A belt turns the camera base. A small positional servo tilts the lens, with switches to locate the travel limits.","note":"Use 20T and 60T pulleys for the pan stage. Keep the 12 V and 5 V supplies separate. Leave enough slack for the camera cable and limit rotation.","features":["enc|Pololu 1205","driver|DRV8825 driver","gt1|20T / 60T belt drive"],"groups":[["Video and control","ard0506 c3 long uc"],["Pan mechanism","enc driver gt1 shaft brg collar lever-limit"],["Tilt and power","fs90 servo-extension twelve dc cap100 five jack cap470"],["Frame and connections","wire signal26 header-m perf40 petg fasteners nylon-standoffs"]],"qty":{"fs90":"1 tilt servo","brg":"2 bearing supports","lever-limit":"3 switches","gt1":"20T and 60T pulleys","driver":"Pololu 2133 carrier"},"short":"Stepper","src":"projects/build-6s-54bfe2bcd3.webp"},"7a":{"short":"Wired","title":"Wired FPV headset","desc":"A USB camera on a small two-axis stand sends video to the computer. A wired screen and magnifier sit inside the goggles.","note":"Use the computer as the video host. Check the screen fit and lens distance before making the shell. The analog setup uses its own receiver display.","features":["hdmi-ada|5″ HDMI display","uvc|USB camera","mini-tilt|Pan and tilt"],"groups":[["Headset","hdmi-ada fresnel-sheet black-board goggle-pad goggle-strap"],["Camera stand","uvc mini-tilt fs90 servo-extension devkit usb-data five jack cap470"],["Mounting hardware","petg fasteners perf40 nylon-standoffs"]],"qty":{"fs90":"2 positional servos","hdmi-ada":"5″ HDMI display and driver","uvc":"Camera on the pan and tilt stand","goggle-strap":"Only if the face pad has no strap"},"src":"projects/build-7a-e3b8423d33.webp"},"2a":{"title":"Cable flex fixture","desc":"One clamp stays fixed while the other bends the cable. The clear cover leaves the servo mechanism visible.","note":"Use a disconnected cable sample. Print the fixed and moving clamps, then line both with silicone.","features":["fs90|FS90 servo","lever-limit|Limit switch","pcb-terminal|2-pin terminals"],"groups":[["Flex mechanism","fs90 servo-extension lever-limit grip-sheet two-core pcb-terminal"],["Controller and wiring","devkit perf40 signal26 header-m cap470 usb-data five jack"],["Fixture","petg base-ply guard-pc fasteners nylon-standoffs"]],"qty":{"fs90":"1 for the moving clamp","grip-sheet":"Cut two pads","five":"Servo power"},"short":"Basic fixture","src":"projects/build-2a-314f66e6a1.webp"},"3b":{"title":"Encoder motor test stand","desc":"The front display shows the motor reading. A guarded hub, motor encoder and current sensor let you compare speed and load.","note":"The clear shield covers the rotating hub. Check that the mounting bracket and encoder lead match the motor.","features":["motor5139|Pololu 5139","oled96|OLED readout","ina219|INA219 sensor"],"groups":[["Motor and mount","motor5139 motor-lead motor-bracket hub3"],["Drive and readings","drv8833 ina219 devkit b10k cap100 cutoff oled96 push-no"],["Frame and connections","guard-pc base-ply perf40 petg fasteners nylon-standoffs signal26 power20-red usb-data hm310"]],"qty":{"motor5139":"6 V · 100.37∶1","hub3":"For a 3 mm D-shaft","hm310":"Bench test supply"},"short":"With display","src":"projects/build-3b-ca7504cc6d.webp"},"4b":{"title":"Finger guides and tendons","desc":"The palm view shows the four separate lines and guide tubes. The controller and servos sit on the back of the test hand.","note":"Test one finger first. Use the jointed hand for powered movement. Disconnect the tendons before fit checks. Print 5 mm-radius drums with quick releases.","features":["ptfe|PTFE tubes","line|0.5 mm tendons","hand|Jointed hand"],"groups":[["Hand and feedback","hand glove flex resistor-kit devkit"],["Tendons and motion","fs90 line ptfe elastic strap shrink servo-extension"],["Controller mount","petg perf40 signal26 power20-red cap470 usb-data fasteners nylon-standoffs hm310 cutoff"]],"qty":{"flex":"4 × 55 mm · 25 kΩ","fs90":"4 servos for 4 fingers","resistor-kit":"4 × 22 kΩ","line":"0.5 mm tendons","strap":"2 straps","hm310":"Bench test supply"},"short":"Palm","src":"projects/build-4b-b1a53e407e.webp"},"8b":{"title":"Flight stack and power","desc":"The center section shows the electronics stack, camera mount and GPS mast. The battery and charger are alongside the frame for scale.","note":"This version uses the Pixhawk 6C kit with a PM02 V3 power module, M10 GPS and 915 MHz telemetry. Check what comes in the kit before ordering extras.","features":["x500-6c|Pixhawk 6C","flight-pack|4S · XT60","m4ac|M4AC charger"],"groups":[["Frame, radio and battery","x500-6c rc-i6x flight-pack"],["Camera and power","f11 fpv-bec petg"],["Ground equipment","moneagle m4ac bench-scale"]],"qty":{"x500-6c":"Pixhawk 6C · PM02 V3 · M10 GPS"},"short":"Electronics","src":"projects/build-8b-4174902921.webp"},"7d":{"short":"Digital","title":"Digital FPV video link","desc":"A Walksnail camera and transmitter send video to the matching receiver. The HDMI monitor shows the ground-station view.","note":"The Moonlight + VRX bundle includes both ends of the link. Use a compatible HDMI cable and separate power sources. The Goggles L option replaces the receiver and monitor.","features":["moonlight-vrx|Moonlight + VRX","f6-plus|F6 Plus monitor"],"groups":[["Video link and display","moonlight-vrx f6-plus"],["Printed bench stands","petg fasteners nylon-standoffs"]],"qty":{"moonlight-vrx":"Camera, transmitter and receiver","f6-plus":"5.5″ · HDMI display"},"src":"projects/build-7d-907dffd8ce.webp"},"toolsb":{"title":"Soldering and test station","desc":"The iron, extractor and bench supply sit behind the mat. Cutters, calipers, driver bits and small fasteners are laid out within reach.","note":"Use one soldering station and one bench supply. The other models are alternatives.","features":["zd98|ZD-98 station","meter|AN8008 meter","hm310|HM310 supply"],"groups":[["Bench equipment","zd98 hm310 meter extractor silicone-mat hands safety-glasses vetin-gun"],["Assembly tools","stripper flush pliers tweezers hex-driver caliper insert-tip"],["Soldering and insulation","solder-roll sra-flux wick pump tubing fasteners m3-inserts"]],"qty":{},"short":"Workbench","src":"projects/build-toolsb-38320aeaa3.webp"},"7c":{"short":"Inside","title":"Inside the wired headset","desc":"With the lid off, you can see the display, lens slot and wiring between the screen and the face cushion.","note":"Adjust the lens-to-screen distance on the bench before fixing the mounts. Switch to Wired to see the separate camera stand.","features":["hdmi-ada|5″ screen","fresnel-sheet|Fresnel lens","black-board|Foam shell"],"groups":[["Headset","hdmi-ada fresnel-sheet black-board goggle-pad goggle-strap"],["Mounting hardware","petg fasteners perf40 nylon-standoffs"]],"qty":{"fs90":"2 positional servos","hdmi-ada":"5″ HDMI display and driver","uvc":"Camera on the pan and tilt stand","goggle-strap":"Only if the face pad has no strap"},"src":"projects/build-7c-d2102d3be9.webp"},"5b":{"title":"Controller wiring","desc":"The rear cover comes off to expose both joystick boards, switches and the ESP32-S3. The USB lead exits below the perfboard.","note":"Connect the controller to a computer over native USB. Actual flight uses a separate matched radio and receiver.","features":["usb-s3|ESP32-S3","xy-stick|2 KY-023 sticks","oled96|SSD1306 OLED"],"groups":[["Controls","xy-stick spdt-toggle push-no oled96 lsm6dsox"],["Main board and case","usb-s3 uc signal26 perf40 header-m petg fasteners m3-inserts"]],"qty":{"xy-stick":"2 dual-axis modules","lsm6dsox":"Optional tilt input"},"short":"Inside","src":"projects/build-5b-00a9976ca2.webp"},"6d":{"short":"Other parts","title":"Camera options and accessories","desc":"Compare the original ESP32-CAM boards, a cased USB camera, a wide-angle module and optional sensors.","note":"These are separate options. Match the camera to the mount, ribbon connector and host before buying. The thermal array measures surface temperatures.","features":["esp|ESP32-CAM","ard0490|B0490","mlx|MLX90640"],"groups":[["Camera alternatives","esp ard0490 acard ov"],["Control and accessories","c3 ws umb led mlx"]],"qty":{"ov":"120° option · check the connector","ard0490":"32 mm board · check housing fit"},"src":"projects/build-6d-e1e764b0d7.webp"},"11b":{"short":"Folding model","title":"Folding solar demonstrator","desc":"A small servo moves a hinged pair of miniature panels. A multimeter checks their output on the bench.","note":"Use a separate supply to move the servo. These small experimental panels are independent of the Jackery kit.","features":["mini-panel|2 mini panels","fold-hinge|2 hinges","meter|Multimeter"],"groups":[["Hinged frame","mini-panel fold-hinge base-ply petg fasteners"],["Movement and measurement","fs90 devkit perf40 meter five jack signal26 cap470 pcb-terminal"]],"qty":{"mini-panel":"2 × 0.6 W test panels","fold-hinge":"2 hinges","fs90":"1 positional servo"},"src":"projects/build-11b-aa1a964d42.webp"},"toolso":{"title":"Original tool selection","short":"Original tools","desc":"The adjustable soldering station, fume extractor, heat gun and power supply share one compact bench.","note":"Keep one soldering station and one adjustable supply. Compare the options below before buying duplicates.","features":["zd98|ZD-98 station","vetin-gun|Mini heat gun","hm310|HM310 supply"],"groups":[["Bench equipment","zd98 hm310 meter extractor safety-glasses silicone-mat vetin-gun"],["Finishing supplies","solder-roll tubing m3-inserts fasteners petg"]],"qty":{},"src":"projects/build-toolso-5934268b9f.webp"}}</script>
 <dialog id="photo-view" aria-labelledby="photo-title" aria-describedby="photo-spec photo-note">
 <button id="photo-close" type="button" aria-label="Close photo" autofocus><svg class="ic" aria-hidden="true"><use href="#iX"/></svg></button>
 <figure><div class="photo-figure"><img id="photo-full" alt=""></div>
@@ -471,6 +537,110 @@ function buildRow(x){
  const body='<div class="part">'+link(o,esc(o.name),'title')+spec(o)+otherPrice+sub+'</div>'
  return '<article data-id="'+x.id+'" class="'+(display?'owned':'')+'"><div class="line">'+check+photo(o)+body+'<span class="tag">'+esc(tag(x))+'</span>'+price(o)+buy(o)+'<button class="more" '+attrs+' aria-label="Options and details for '+esc(o.name)+'">'+icon('ChevronDown')+'</button></div><div id="d-'+x.id+'" class="detail" '+(expanded?'':'hidden')+'>'+note+summary+(text?'<div class="sub">'+text+'</div>':'')+'</div></article>'
 }
+const builds=JSON.parse($('build-data').textContent)
+const inventory=new Map(rows.map(r=>[r.id,r]))
+const buildChoices={tools:['toolsb','tools','toolso'],2:['2','2a'],3:['3b','3'],4:['4','4b'],5:['5','5b'],6:['6b','6a','6s','6d'],7:['7','7a','7c','7d'],8:['8','8b'],11:['11','11b']}
+const views={},openBuilds=new Set()
+function buildOffer(id){
+ const row=inventory.get(id)
+ return row.offers[({driver:1,drv8833:1})[id]??row.pick]
+}
+const zoomShape='<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>'
+function materials(k){
+ const spec=builds[k]
+ return '<p>'+esc(spec.note)+'</p>'+spec.groups.map(([label,codes])=>{
+  const cells=codes.split(' ').map(id=>{
+   const o=buildOffer(id),qty=spec.qty[id]||o.spec
+   return '<button type="button" class="component" data-photo="'+photoOffers.indexOf(o)+'" aria-haspopup="dialog"><img src="'+o.image+'" alt="" loading="lazy" decoding="async" width="48" height="48"><span><strong>'+esc(o.name)+'</strong><small>'+esc(qty)+'</small>'+(o.similar?'<small>Example photo</small>':'')+'</span></button>'
+  }).join('')
+  return '<h4>'+esc(label)+'</h4><div class="matrix">'+cells+'</div>'
+ }).join('')+'<p class="fine">Generated build concept. Check dimensions and wiring against the actual parts. Product prices use the listed pack size.</p>'
+}
+function assembly(areaKey){
+ const variants=(buildChoices[areaKey]||[areaKey]).filter(k=>builds[k])
+ const k=variants.includes(views[areaKey])?views[areaKey]:variants[0]
+ const v=builds[k]
+ if(!v)return ''
+ const isOpen=openBuilds.has(k)
+ const chooser=variants.length<2?'':'<div class="variant" role="group" aria-label="Preview versions">'+variants.map(id=>'<button type="button" data-version="'+id+'" aria-pressed="'+(id===k)+'">'+esc(builds[id].short)+'</button>').join('')+'</div>'
+ const feature=v.features.map(part=>{
+  const [id,name]=part.split('|')
+  const o=buildOffer(id)
+  return '<button type="button" class="featured" data-photo="'+photoOffers.indexOf(o)+'" aria-label="View '+esc(o.name)+'" aria-haspopup="dialog">'+esc(name)+'</button>'
+ }).join('')
+ return '<div class="assembly" data-assembly="'+areaKey+'">'+chooser+
+ '<div class="showcase"><button type="button" class="overview" data-zoom="'+k+'" aria-haspopup="dialog" aria-label="Enlarge '+esc(v.title)+'"><img decoding="async" loading="lazy" width="900" height="600" src="'+v.src+'" alt="'+esc(v.title+' concept. '+v.desc)+'"><span>'+zoomShape+'</span></button>'+
+ '<div class="legend"><div class="eyebrow">Build preview</div><h3>'+esc(v.title)+'</h3><p>'+esc(v.desc)+'</p><div class="highlights">'+feature+'</div>'+
+ '<button type="button" class="see-parts" aria-expanded="'+isOpen+'" data-materials="'+k+'" aria-controls="materials-'+k+'"><span>'+(isOpen?'Hide components':'View components')+'</span>'+icon('ChevronDown')+'</button></div></div>'+
+ '<div class="materials" id="materials-'+k+'" '+(isOpen?'':'hidden')+'>'+(isOpen?materials(k):'')+'</div></div>'
+}
+const projectView=$('project-view'),stage=$('project-stage')
+function zoomToDetail(ev){
+ const pic=$('project-photo'),rect=pic.getBoundingClientRect()
+ const zooming=!stage.classList.contains('actual')
+ const x=ev&&ev.detail?(ev.clientX-rect.left)/rect.width:0.5
+ const y=ev&&ev.detail?(ev.clientY-rect.top)/rect.height:0.5
+ stage.classList.toggle('actual',zooming)
+ $('zoom-label').textContent=zooming?'Fit image':'Zoom in'
+ $('zoom-label').setAttribute('aria-pressed',zooming)
+ stage.scrollLeft=zooming?x*pic.offsetWidth-stage.clientWidth/2:0
+ stage.scrollTop=zooming?y*pic.offsetHeight-stage.clientHeight/2:0
+}
+let drag=null,dragged=false
+stage.addEventListener('pointerdown',e=>{
+ dragged=false
+ if(e.pointerType!=='mouse'||e.button!==0||!stage.classList.contains('actual')||e.target!==$('project-photo'))return
+ drag={startX:e.clientX,startY:e.clientY,left:stage.scrollLeft,top:stage.scrollTop}
+ e.target.setPointerCapture(e.pointerId)
+})
+stage.addEventListener('pointermove',e=>{
+ if(!drag)return
+ const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY
+ if(!dragged&&Math.hypot(dx,dy)<4)return
+ dragged=true
+ stage.classList.add('dragging')
+ stage.scrollLeft=drag.left-dx
+ stage.scrollTop=drag.top-dy
+})
+function release(){drag=null;stage.classList.remove('dragging')}
+stage.addEventListener('pointerup',release)
+stage.addEventListener('pointercancel',release)
+$('project-photo').onclick=e=>{if(e.detail&&dragged){dragged=false;return}zoomToDetail(e)}
+$('zoom-label').onclick=()=>zoomToDetail()
+$('project-close').onclick=()=>projectView.close()
+projectView.onclick=e=>{if(e.target===projectView)projectView.close()}
+projectView.onclose=()=>{
+ if(stage.classList.contains('actual'))zoomToDetail()
+ $('project-photo').removeAttribute('src')
+}
+$('list').addEventListener('click',ev=>{
+ const b=ev.target.closest('button')
+ if(!b)return
+ const {version,zoom,materials:key}=b.dataset
+ if(zoom){
+  const v=builds[zoom]
+  $('project-title').textContent=v.title
+  $('project-photo').alt=v.desc
+  $('project-photo').src=v.src.replace('.webp','-full.webp')
+  projectView.showModal()
+ }else if(key){
+  const node=$('materials-'+key)
+  const show=node.hidden
+  if(show){openBuilds.add(key);if(!node.children.length)node.innerHTML=materials(key)}
+  else openBuilds.delete(key)
+  node.hidden=!show
+  b.setAttribute('aria-expanded',show)
+  b.querySelector('span').textContent=show?'Hide components':'View components'
+ }else if(version){
+  const region=b.closest('[data-assembly]'),cat=region.dataset.assembly
+  if(region.querySelector('.see-parts').getAttribute('aria-expanded')==='true')openBuilds.add(version)
+  else openBuilds.delete(version)
+  views[cat]=version
+  if(cat==='6'&&area==='6')navigate('6',version==='6d'?'all':version.slice(1))
+  else region.outerHTML=assembly(cat)
+  document.querySelector('[data-version="'+version+'"]')?.focus({preventScroll:true})
+ }
+})
 function render(){
  const terms=$('query').value.trim().split(/\s+/).map(norm).filter(Boolean)
  const seller=$('store').value
@@ -481,6 +651,7 @@ function render(){
  if(!saved)$('device').querySelector('small').textContent='For this tab only'
  $('summary').textContent=found.length+(found.length===1?' item':' items')
  $('filters').hidden=area!=='6'
+ if(camera!=='all')views['6']='6'+camera
  $('guide').textContent=cams[camera]||groupMap[area][3]||''
  $('guide').hidden=!$('guide').textContent
  for(const b of document.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',b.dataset.group===area)
@@ -497,7 +668,8 @@ function render(){
   const set=map.get(id)
   if(!set)continue
   const title=id==='selected'?groupMap[area][1]:id==='shared'?'Shared components':groupMap[id][1]
-  output+='<section><div class="bar"><h2>'+title+'</h2><small>Est. after tax</small></div><div class="rows">'+set.map(buildRow).join('')+'</div></section>'
+  const preview=area==='all'?assembly(id):output?'':assembly(area)
+  output+='<section><div class="bar"><h2>'+title+'</h2><small>Est. after tax</small></div>'+preview+'<div class="rows">'+set.map(buildRow).join('')+'</div></section>'
  }
  if(!output)output='<div class="empty">'+icon('PackageOpen')+'<h2>'+(mode==='have'&&!owned.size?'Nothing marked yet':'No matching parts')+'</h2><p>'+(mode==='have'&&!owned.size?'Use a checkbox to mark a part you already have.':'Try another search or clear the filters.')+'</p><button data-clear>Show all parts</button></div>'
  $('list').innerHTML=output
