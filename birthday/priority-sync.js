@@ -146,8 +146,17 @@
   };
   controller = window.BirthdayReorder.mount(list, { editable: false, persistence });
   window.birthdayPriorityController = controller;
+  window.BirthdayVisibility?.mount(list, (method, change, signal) => {
+    const headers = { Accept: 'application/json' };
+    if (ownerKey) headers.Authorization = 'Bearer ' + ownerKey;
+    if (change) headers['Content-Type'] = 'application/json';
+    return fetch('https://dashboard.oluwaseuno.com/api/birthday-visibility', {
+      method, headers, credentials: 'include', cache: 'no-store', signal,
+      body: change ? JSON.stringify(change) : undefined
+    });
+  });
   controller.ready.then(() => {
-    if (incomingKey && controller.getState().editable) controller.open();
+    if (incomingKey && controller.getState().editable) document.querySelector('.birthday-reorder-toolbar')?.scrollIntoView({block:'center'});
     else if (location.hash) {
       try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' }); }
       catch (_) { /* An invalid bookmark leaves the list usable. */ }

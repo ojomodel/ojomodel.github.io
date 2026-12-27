@@ -1,0 +1,90 @@
+/* Changes to the shared list are available to its owner only. */
+.birthday-shell .birthday-list [hidden],
+.birthday-shell .birthday-management[hidden],
+.birthday-shell .birthday-management [hidden],
+.birthday-shell .birthday-nav[hidden],
+.birthday-shell .birthday-nav a[hidden],
+.birthday-shell .birthday-empty[hidden] { display: none !important; }
+.birthday-list.birthday-sync-pending { visibility: hidden; }
+.birthday-management {
+  background: var(--bg, #0a0a0a);
+  border-bottom: 1px solid var(--line, #333);
+  padding: 14px 0;
+  scroll-margin-top: calc(var(--birthday-top, 72px) + 10px);
+  color: var(--text, #fff);
+}
+.birthday-management.is-editing {
+  position: sticky;
+  top: var(--birthday-top, 0);
+  z-index: 12;
+}
+.birthday-management-tools, .birthday-removed-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.birthday-management button, .birthday-shell .birthday-remove, .birthday-owner-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--text, #fff);
+  border: 1px solid var(--line, #444);
+  border-radius: 4px;
+  background: transparent;
+  min-height: 44px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font: 400 .875rem/1.4 var(--mono, monospace);
+  text-decoration: none;
+}
+.birthday-management .birthday-manage-toggle, .birthday-owner-link {
+  background: var(--text, #fff);
+  color: #0a0a0a;
+}
+.birthday-management button:disabled, .birthday-remove:disabled {opacity:.55; cursor:wait}
+.birthday-management button:focus-visible, .birthday-remove:focus-visible, .birthday-removed summary:focus-visible {
+  outline: 2px solid var(--text, #fff);
+  outline-offset: 3px;
+}
+.birthday-management button:not(:disabled):hover {border-color:var(--text, #fff)}
+.birthday-shell .birthday-remove {
+  margin-top: 18px;
+  color: #ffb6ad;
+  border-color: #764944;
+  gap: 10px;
+}
+.birthday-remove::before { content: ''; width: 12px; height: 2px; background: currentColor; }
+.birthday-shell .birthday-remove:not(:disabled):hover { background: #3e201e; border-color: #f8ac9f; }
+.birthday-manage-hint, .birthday-save-status, .birthday-empty {
+  font: 400 .9rem/1.5 var(--sans, sans-serif);
+  color: var(--muted, #b5b5b5);
+}
+.birthday-save-status:empty {display:none}
+.birthday-manage-hint {margin-top:8px}
+.birthday-empty {padding-block:32px}
+.birthday-removed summary {
+  display: list-item;
+  width: fit-content;
+  padding:12px 0;
+  cursor: pointer;
+  font: 400 .9rem/1.4 var(--sans, sans-serif);
+}
+.birthday-removed-list {overflow-y:auto; max-height:min(35vh,320px); overscroll-behavior:contain}
+.birthday-removed-row {padding:10px 0; border-top:1px solid var(--line,#333)}
+.birthday-removed-row span {flex: 1 1 150px; min-width:0; overflow-wrap:anywhere; font:400 1rem/1.4 var(--sans,sans-serif)}
+.birthday-list.is-removing [data-birthday-claim] {display:none}
+.birthday-list.is-removing :is(.gift-row, .gift-bundle-item) {scroll-margin-top: 240px !important}
+.birthday-subset {display:grid;grid-template-columns:repeat(var(--photo-columns, 1), minmax(0, 1fr));gap:12px;align-items:center}
+.birthday-shell .gift-image.is-bundle .birthday-subset img {aspect-ratio: 1;max-height:280px;object-fit:contain}
+@media (max-width:600px) {
+  .birthday-management-tools { gap: 8px 12px; }
+  .birthday-management { padding: 10px 0; }
+  .birthday-management button {padding-inline:12px}
+  .birthday-save-status {flex:1 1 105px}
+  .birthday-shell .birthday-remove {width:100%}
+  .birthday-removed-row span {font-size:.9rem}
+}
+@media (max-height:480px) {
+  .birthday-management.is-editing {position:relative;top:auto}
+}
