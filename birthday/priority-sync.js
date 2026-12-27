@@ -93,7 +93,13 @@
 
   function visibleDocument(data) {
     validateOrderDocument(data);
-    return { ...data, order: collapseOrder(data.order) };
+    // The next explicit owner save supersedes the catalog's first-item change.
+    const first = list.dataset.firstUnit;
+    const order = collapseOrder(data.order);
+    if (first && data.revision <= Number(list.dataset.firstThrough) && order.includes(first)) {
+      return { ...data, order: [first, ...order.filter(id => id !== first)] };
+    }
+    return { ...data, order };
   }
 
   async function request(method, body) {
